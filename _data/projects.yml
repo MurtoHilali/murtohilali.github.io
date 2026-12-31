@@ -61,17 +61,18 @@
   featured_order: 1
   summary: Designing protein biosensors for a Cyclospora rapid antigen test.
   result:
-    metric: 9 candidates
+    metric: 5 candidates
     note: from 5,793 proteins screened for surface exposure, nucleotide diversity, and ranked by abundance; binder design next
   details: >-
-    Screening the proteome of Cyclospora cayetanensis to find and prioritize an ideal rapid antigen
-    test target, then designing de novo protein binders against it. Public assemblies are QC'd
-    and clustered, DeepLoc 2.1 is used to find surface-localized proteins, and OrthoFinder & PaxDB 
-    are used in tandem to estimate proteome-level abundances from taxonomic relatives. Currently 9 
-    protein candidates are being studied.
+    After learning that cyclosporiasis required a complex, multi-biomarker assay to detect, 
+    I wanted to explore the proteome of Cyclospora cayetanensis to find & prioritize an ideal rapid antigen
+    test target, then design de novo protein binders against it. Public assemblies are QC'd
+    and clustered, DeepLoc 2.1 is used to find surface-localized proteins, and OrthoFinder & PaxDb 
+    are used in tandem to estimate proteome-level abundances from taxonomic relatives. I'm currently studying 5 
+    protein candidates and identifying hotspots for RFDiffusion binder design.
   stack: [compleasm, sourmash, Liftoff, DeepLoc 2, OrthoFinder, PaxDB]
   specs:
-    - { label: Candidates, value: "9" }
+    - { label: Candidates, value: "5" }
     - { label: Validation, value: Assembly QC (compleasm) }
     - { label: Data, value: "5,793 proteins" }
     - { label: Method, value: DeepLoc 2.1 + OrthoFinder }
@@ -92,7 +93,7 @@
   title: PAC-MAPS
   headline: "PAC-MAPS: a protein architecture classifier CNN that matches Foldseek on unseen protein folds"
   date: "2026-08"
-  status: active
+  status: completed
   track: research
   category: Deep Learning
   topics: [Deep learning, Protein structure, Benchmarking]
@@ -103,7 +104,7 @@
     metric: 74% balanced accuracy
     note: across 14 CATH architectures on held-out superfamilies, level with Foldseek
   details: >-
-    Classifies protein CATH architecture from contact map. Each domain is
+    Classifies protein CATH architecture from a generated contact map. Each domain is
     rendered as an RGB contact map and read by a dilated CoordConv residual CNN. 
     Benchmarked on out-of-distribution contact maps by vaulting whole superfamilies 
     out of training similarly to DockGen and Chainsaw.
@@ -111,7 +112,7 @@
   specs:
     - { label: Balanced acc., value: "74 ± 4% (Foldseek 75 ± 5%)" }
     - { label: Validation, value: Held-out superfamilies }
-    - { label: Data, value: 14 CATH architectures }
+    - { label: Data, value: CATH database }
     - { label: Method, value: Dilated CoordConv ResNet }
   links:
     - { label: GitHub Repo, url: "https://github.com/MurtoHilali/pac-maps" }
@@ -145,7 +146,7 @@
     metric: 71 candidates
     note: pulled from the COCONUT library, docked with GNINA and ranked on CNN-VS
   details: >-
-    Identified 71 natural alternatives to a $200 million drug entirely in
+    Identified 71 natural putative alternatives to a $200 million drug entirely in
     silico. Screened the COCONUT natural-products database by chemical
     similarity to acarbose, then docked the survivors with GNINA and ranked 
     them using CNN-VS. Used decoys, redocking replicates, and stability analysis 
@@ -190,8 +191,8 @@
     metric: 79.3% sensitivity
     note: on peptide binding sites, 12 points above the original paper's model, at 78.6% accuracy
   details: >-
-    Assembling and comparing four different ML/DL models on identifying
-    peptide-protein binding sites. Built alongside a custom ML-friendly dataset
+    Assembled and benchmarked four different AI models on identifying
+    peptide-protein binding sites. Built alongside a custom-built ML-friendly dataset
     extracted and parsed directly from the PDB. The CNN, Visual-PepBDB, won:
     79.3% sensitivity, 12 points above the original paper's model.
   stack: [TensorFlow, Scikit-Learn, Pandas]
@@ -237,10 +238,11 @@
     metric: 0.91 AUC
     note: predicting PPI disruption, from 47,000+ AlphaFold-Multimer jobs
   details: >-
-    Utilized over 47,000 SLURM jobs to generate AlphaFold-Multimer predictions
-    for wild-type and mutant protein complexes. Structural and sequence features were
-    extracted to train an XGBoost classifier, achieving a 91% AUC for
-    predicting PPI disruption.
+    Ran over 47,000 SLURM jobs to generate AlphaFold-Multimer predictions at scale
+    for wild-type and mutant protein complexes. Extracted structural and sequence features 
+    to train an XGBoost classifier, achieving a 91% AUC for predicting PPI disruption. Also used
+    the resulting structural analysis pipeline to contribute figures and analysis to a Nature Genetics
+    paper.
   stack: [AlphaFold-M, XGBoost, Bash]
   specs:
     - { label: AUC, value: "0.91 (micro-average)" }
@@ -267,9 +269,6 @@
   icon: dna
 
 # ------------------------------------------------------------------- tools
-# TODO(murto): status and category for VICI, DAMIA, Hyperjudge and Idiomics
-# were inferred from their posts; details, stack and specs are drawn from the
-# post text. Confirm or rewrite.
 
 - id: vici
   title: VICI
