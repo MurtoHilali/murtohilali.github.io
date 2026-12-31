@@ -82,6 +82,12 @@ image loading hints at render time instead of editing them.
   `permalink: /travels/` and `layout: null`. `layout: null` is load-bearing,
   because `_config.yml` defaults every page to `default`. It doesn't use the
   site header or theme.
+  It is self-contained (canvas globe, country outlines and textures inline).
+  Trips are the `TRIPS` array and flights the `FL` list in its script. A trip's
+  `at: [lat, lng]` is optional, because the page finds the country on the map.
+  The exception is a country too small to be on that map, such as Singapore:
+  give it an `at`, and it gets a stamp and an X but no colour on the globe.
+  Jekyll runs Liquid over the file, so avoid `{{` and `{%` in its JS and CSS.
 - The `compress` layout joins lines in inline `<script>`s, so inline JS must not
   use `//` comments. Larger scripts live in `assets/js/`, linked with
   `?v={{ site.time | date: '%s' }}` so each deploy fetches the script that
