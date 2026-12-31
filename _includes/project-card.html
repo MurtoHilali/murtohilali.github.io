@@ -73,32 +73,55 @@
       </div>
       {%- endif %}
     </div>
-    <p class="project-card-links">
-      {%- if write_up %}
-      <a href="{{ write_up.url | relative_url }}">Read the write-up<span class="visually-hidden">: {{ name }}</span> <span aria-hidden="true">→</span></a>
-      {%- elsif full == false %}
-      <a href="{{ lab_url }}">Details in the Lab<span class="visually-hidden">: {{ name }}</span> <span aria-hidden="true">→</span></a>
-      {%- endif %}
-      {%- if full %}
+    {%- comment -%}
+      On the Lab, the links after the write-up. With more than three links in
+      all, they go in a "More links" menu (a native <details>, so it works
+      without JavaScript; lab.js closes it on Escape or a click elsewhere).
+    {%- endcomment -%}
+    {%- if full %}
+      {%- assign link_count = 0 -%}
+      {%- if write_up %}{% assign link_count = 1 %}{% endif -%}
+      {%- for l in p.links -%}
+        {%- if l.post == nil or l.post != p.post -%}{%- assign link_count = link_count | plus: 1 -%}{%- endif -%}
+      {%- endfor -%}
+      {%- if p.figure %}{% assign link_count = link_count | plus: 1 %}{% endif -%}
+      {%- assign use_menu = false -%}
+      {%- if link_count > 3 %}{% assign use_menu = true %}{% endif -%}
+      {%- capture more_links %}
         {%- for l in p.links %}
           {%- if l.post %}
             {%- unless l.post == p.post %}
               {%- assign linked = site.posts | where: "slug", l.post | first %}
               {%- if linked %}
-      <a href="{{ linked.url | relative_url }}">{{ l.label }} <span aria-hidden="true">→</span></a>
+      <a href="{{ linked.url | relative_url }}">{{ l.label }}{% unless use_menu %} <span aria-hidden="true">→</span>{% endunless %}</a>
               {%- endif %}
             {%- endunless %}
           {%- else %}
-      <a href="{{ l.url }}">{{ l.label }}<span class="visually-hidden"> for {{ name }}</span> <span aria-hidden="true">↗</span></a>
+      <a href="{{ l.url }}">{{ l.label }}<span class="visually-hidden"> for {{ name }}</span>{% unless use_menu %} <span aria-hidden="true">↗</span>{% endunless %}</a>
           {%- endif %}
         {%- endfor %}
         {%- if p.figure %}
           {%- if p.figure_link %}{% assign figure_href = p.figure_link | relative_url %}{% else %}{% assign figure_href = p.figure | relative_url %}{% endif %}
-      <a href="{{ figure_href }}">Figure<span class="visually-hidden">: {{ p.figure_caption | default: name }}</span> <span aria-hidden="true">↗</span></a>
+      <a href="{{ figure_href }}">Figure<span class="visually-hidden">: {{ p.figure_caption | default: name }}</span>{% unless use_menu %} <span aria-hidden="true">↗</span>{% endunless %}</a>
         {%- endif %}
+      {%- endcapture %}
+    {%- endif %}
+    <div class="project-card-links">
+      {%- if write_up %}
+      <a href="{{ write_up.url | relative_url }}">Write-up<span class="visually-hidden">: {{ name }}</span> <span aria-hidden="true">→</span></a>
+      {%- elsif full == false %}
+      <a href="{{ lab_url }}">Details in the Lab<span class="visually-hidden">: {{ name }}</span> <span aria-hidden="true">→</span></a>
+      {%- endif %}
+      {%- if full and use_menu %}
+      <details class="project-card-more">
+        <summary>More links<span class="visually-hidden"> for {{ name }}</span></summary>
+        <div class="project-card-menu">{{ more_links }}
+        </div>
+      </details>
+      {%- elsif full %}{{ more_links }}
       {%- elsif repo %}
       <a href="{{ repo.url }}">Code<span class="visually-hidden"> for {{ name }} on GitHub</span> <span aria-hidden="true">↗</span></a>
       {%- endif %}
-    </p>
+    </div>
   </div>
 </article>

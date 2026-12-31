@@ -1,24 +1,17 @@
 /*
- * Progressive extras for /lab/. The cards, rows, details, specs and links
- * are all in the HTML (built from _data/projects.yml), so the page works
- * without this file, showing the card view. This adds:
- *   - the Cards / List toggle, remembered in localStorage
- *   - in the list view, opening a row from the URL hash (/lab/#pac-maps);
- *     in the card view the hash lands on the card natively
+ * Progressive extras for /lab/. The cards and their links are all in the
+ * HTML (built from _data/projects.yml), so the page works without this
+ * file. This adds:
+ *   - closing a "More links" menu on Escape or a click elsewhere
  *   - the status-block clock and click-to-cycle readout
- *   - the ASCII monitor in an open row
  *   - sound, off by default
- * Motion stops under prefers-reduced-motion, and the animation loop pauses
- * while the tab is hidden.
+ * The readout's scramble stops under prefers-reduced-motion.
  */
 (function () {
   'use strict';
 
-  document.documentElement.classList.add('lab-js');
-
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var canHover = window.matchMedia('(hover: hover)').matches;
-  var rows = Array.prototype.slice.call(document.querySelectorAll('.lab-row'));
 
   /* ------------------------------------------------------------- sound */
 
@@ -47,7 +40,7 @@
       gain.connect(audioCtx.destination);
 
       if (type === 'hover') {
-        // Soft mechanical tap; pitch steps down by row
+        // Soft mechanical tap; pitch steps down by card
         var base = 500 - ((index || 0) * 80);
         osc.type = 'sine';
         osc.frequency.setValueAtTime(base * 1.5, now);
@@ -100,185 +93,30 @@
     window.addEventListener('keydown', unlock, true);
   }
 
-  /* -------------------------------------------------------------- rows */
+  /* ------------------------------------------------------------- cards */
 
-  rows.forEach(function (row, i) {
-    var summary = row.querySelector('summary');
-    if (canHover) summary.addEventListener('mouseenter', function () { playSound('hover', i % 6); });
-    summary.addEventListener('click', function () { playSound('click'); });
-    row.addEventListener('toggle', function () {
-      if (row.open) {
-        // One row open at a time, for browsers without <details name>
-        rows.forEach(function (other) { if (other !== row && other.open) other.open = false; });
-      }
-      refreshMonitors();
+  document.querySelectorAll('.project-card').forEach(function (card, i) {
+    if (canHover) card.addEventListener('mouseenter', function () { playSound('hover', i % 6); });
+    card.querySelectorAll('a, summary').forEach(function (el) {
+      el.addEventListener('click', function () { playSound('click'); });
     });
   });
 
-  document.querySelectorAll('.lab-panel .btn').forEach(function (btn) {
-    btn.addEventListener('mouseenter', function () { playSound('hover'); });
-    btn.addEventListener('click', function () { playSound('click'); });
+  /* ------------------------------------------------- "More links" menus */
+
+  var menus = Array.prototype.slice.call(document.querySelectorAll('.project-card-more'));
+  document.addEventListener('click', function (e) {
+    menus.forEach(function (m) { if (m.open && !m.contains(e.target)) m.open = false; });
   });
-
-  /* -------------------------------------------------------------- view */
-
-  var VIEW_KEY = 'lab-view';
-  var views = document.getElementById('lab-views');
-  var viewToggle = document.querySelector('.lab-view-toggle');
-  var viewButtons = viewToggle ? Array.prototype.slice.call(viewToggle.querySelectorAll('button[data-view]')) : [];
-
-  function currentView() {
-    return views && views.getAttribute('data-view') === 'list' ? 'list' : 'cards';
-  }
-
-  function setView(view, remember) {
-    if (!views) return;
-    views.setAttribute('data-view', view);
-    viewButtons.forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-view') === view ? 'true' : 'false');
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    menus.forEach(function (m) {
+      if (!m.open) return;
+      var hadFocus = m.contains(document.activeElement);
+      m.open = false;
+      if (hadFocus) m.querySelector('summary').focus();
     });
-    if (remember) {
-      try { window.localStorage.setItem(VIEW_KEY, view); } catch (e) {}
-    }
-    refreshMonitors();
-  }
-
-  if (viewToggle && views) {
-    viewToggle.hidden = false;
-    viewButtons.forEach(function (b) {
-      b.addEventListener('click', function () {
-        playSound('click');
-        setView(b.getAttribute('data-view'), true);
-      });
-    });
-  }
-
-  // The hash is a project id. The card carries that id, so the browser
-  // scrolls to it in the card view; the list view opens row-<id> instead.
-  function openFromHash() {
-    var id;
-    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { return; }
-    if (!id || currentView() !== 'list') return;
-    var row = document.getElementById('row-' + id);
-    if (!row || !row.classList.contains('lab-row')) return;
-    row.open = true;
-    row.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-  }
-  window.addEventListener('hashchange', openFromHash);
-
-  /* ----------------------------------------------------- ASCII monitors */
-
-  var DENSITY = " `.-':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@";
-  var W = 46;
-  var H = 22;
-
-  function monitorFrame(type, time) {
-    var out = '';
-    for (var y = 0; y < H; y++) {
-      for (var x = 0; x < W; x++) {
-        var val = 0;
-        var nx = (x / W) * 2 - 1;
-        var ny = (y / H) * 2 - 1;
-
-        if (type === 'cnn') {
-          var isGridLine = Math.abs(Math.sin(nx * 8)) < 0.2 || Math.abs(Math.sin(ny * 8)) < 0.2;
-          var dx = Math.abs(nx - Math.sin(time * 1.5) * 0.6);
-          var dy = Math.abs(ny - Math.cos(time * 1.1) * 0.6);
-          var inFilter = dx < 0.25 && dy < 0.25;
-          var isFilterBorder = dx < 0.3 && dy < 0.3 && !inFilter;
-          if (isFilterBorder) val = 0.9;
-          else if (inFilter) val = 0.6 + Math.sin(nx * 30 + ny * 30 - time * 20) * 0.4;
-          else if (isGridLine) val = 0.15;
-          else val = 0.02;
-        } else if (type === 'neural') {
-          var cx1 = nx + Math.sin(time * 0.8) * 0.5;
-          var cy1 = ny + Math.cos(time * 1.2) * 0.5;
-          var cx2 = nx - Math.cos(time * 1.5) * 0.3;
-          var cy2 = ny - Math.sin(time * 0.7) * 0.3;
-          var d1 = Math.sqrt(cx1 * cx1 + cy1 * cy1);
-          var d2 = Math.sqrt(cx2 * cx2 + cy2 * cy2);
-          val = (Math.sin(d1 * 8 - time * 3) + Math.cos(d2 * 10 + time * 2) + 2) / 4;
-        } else if (type === 'dna') {
-          var wave1 = Math.sin(ny * 4 + time * 3) * 0.6;
-          var wave2 = Math.sin(ny * 4 + time * 3 + Math.PI) * 0.6;
-          if (Math.abs(nx - wave1) < 0.1 || Math.abs(nx - wave2) < 0.1) val = 0.9;
-          else if (Math.abs(wave1 - wave2) > 0.2 && nx > Math.min(wave1, wave2) && nx < Math.max(wave1, wave2) && y % 2 === 0) val = 0.4;
-          else val = Math.max(0, 0.1 - Math.abs(nx));
-        } else if (type === 'scan') {
-          var angle = Math.atan2(ny, nx);
-          var dist = Math.sqrt(nx * nx + ny * ny);
-          var radar = (angle + time * 2) % (Math.PI * 2);
-          if (radar < 0) radar += Math.PI * 2;
-          var ring = Math.abs(Math.sin(dist * 15 - time * 4));
-          val = (1 - radar / (Math.PI * 2)) * ring + (dist < 0.8 && dist > 0.75 ? 0.8 : 0);
-        }
-
-        val = Math.max(0, Math.min(1, val));
-        out += DENSITY[Math.floor(val * (DENSITY.length - 1))];
-      }
-      out += '\n';
-    }
-    return out;
-  }
-
-  var monitors = rows.map(function (row) {
-    var pre = row.querySelector('.ascii-animator');
-    return pre ? { row: row, pre: pre, type: pre.getAttribute('data-type') } : null;
-  }).filter(Boolean);
-
-  /* ------------------------------------------------- animation loop */
-
-  var time = 0;
-  var rafId = null;
-
-  function drawMonitors() {
-    monitors.forEach(function (m) {
-      if (m.row.open) m.pre.textContent = monitorFrame(m.type, time);
-    });
-  }
-  function anyMonitorOpen() {
-    return monitors.some(function (m) { return m.row.open; });
-  }
-  function shouldAnimate() {
-    return !reduceMotion.matches && document.visibilityState === 'visible' && anyMonitorOpen();
-  }
-
-  function tick() {
-    rafId = null;
-    time += 0.015;
-    drawMonitors();
-    if (shouldAnimate()) rafId = window.requestAnimationFrame(tick);
-  }
-  function start() {
-    if (rafId === null && shouldAnimate()) rafId = window.requestAnimationFrame(tick);
-  }
-  function stop() {
-    if (rafId !== null) { window.cancelAnimationFrame(rafId); rafId = null; }
-  }
-
-  // Called when a row opens or closes. With reduced motion, an opened
-  // monitor gets one static frame instead of the loop.
-  function refreshMonitors() {
-    if (reduceMotion.matches) { drawMonitors(); return; }
-    start();
-  }
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') start(); else stop();
   });
-
-  function onMotionPreference() {
-    if (reduceMotion.matches) {
-      stop();
-      drawMonitors();
-    } else {
-      start();
-    }
-  }
-  if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', onMotionPreference);
-
-  drawMonitors();
-  start();
 
   /* ---------------------------------------------------- status block */
 
@@ -300,8 +138,8 @@
     function () {
       var secs = Math.floor((Date.now() - SESSION_START) / 1000);
       return [
-        'IDX: ' + rows.length + ' PROJECTS',
-        'RUN: ' + document.querySelectorAll('.lab-status-active').length + ' ACTIVE',
+        'IDX: ' + statusBlock.getAttribute('data-projects') + ' PROJECTS',
+        'RUN: ' + statusBlock.getAttribute('data-active') + ' ACTIVE',
         'SESS: ' + pad2(Math.floor(secs / 60)) + ':' + pad2(secs % 60)
       ];
     },
@@ -354,9 +192,4 @@
   window.setInterval(function () {
     if (document.visibilityState === 'visible' && performance.now() - scrambleStart >= SCRAMBLE_MS) drawStatus();
   }, 250);
-
-  // Last, once the monitors exist: sync the toggle with the view the inline
-  // script in lab.html may already have restored, then honour the hash.
-  setView(currentView(), false);
-  openFromHash();
 })();

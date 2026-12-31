@@ -62,17 +62,15 @@ image loading hints at render time instead of editing them.
   custom properties), `_chrome` (header, toggle, footer, focus), then `_main` +
   `_home` + `_cards` for the site, or `_cards` + `_lab` for the Lab.
 - **The Lab** (`lab.html`, served at `/lab/`) uses `layout: lab`
-  (`_layouts/lab.html`). It renders `_data/projects.yml` twice at build time:
-  a **card view** (the default, and the only view without JS) from
-  `_includes/project-card.html` with `full=true`, and a **list view** of native
-  `<details>` rows from `_includes/project-row.html`. A card carries the
-  project id, so `/lab/#<project id>` lands on it; rows are `row-<id>`, and
-  `assets/js/lab.js` opens the row for the hash in the list view. lab.js adds
-  the Cards / List toggle (remembered in localStorage, applied before first
-  paint by an inline script in `lab.html`) and the extras (status clock, ASCII
-  monitors, ticker, sound, which is off by default and creates no AudioContext
-  until enabled). Card styles are `_sass/_cards.scss`, shared with the
-  homepage; the Lab's own CSS is `_sass/_lab.scss`, scoped under `body.lab`.
+  (`_layouts/lab.html`). It renders `_data/projects.yml` at build time as
+  cards, one horizontal card per row from 720px, from
+  `_includes/project-card.html` with `full=true`. A card carries the project
+  id, so `/lab/#<project id>` lands on it. More than three links collapse into
+  a "More links" menu. `assets/js/lab.js` closes those menus and adds the
+  extras (status clock, sound, which is off by default and creates no
+  AudioContext until enabled). An expandable list view was retired on
+  2026-12-30; it is in git history (`_includes/project-row.html`). Card styles are
+  `_sass/_cards.scss`, shared with the homepage; the Lab's own CSS is `_sass/_lab.scss`, scoped under `body.lab`.
   Both load through `_includes/lab-inline.scss` (which skips `_main.scss`).
 - `travels.html` is still a **standalone page**: a full HTML document with
   `permalink: /travels/` and `layout: null`. `layout: null` is load-bearing,
@@ -81,8 +79,8 @@ image loading hints at render time instead of editing them.
 - The `compress` layout joins lines in inline `<script>`s, so inline JS must not
   use `//` comments. Larger scripts live in `assets/js/`, linked with
   `?v={{ site.time | date: '%s' }}` so each deploy fetches the script that
-  matches its HTML (Pages caches assets; a stale `lab.js` once hid the Lab's
-  Cards / List toggle). Keep that on any new script tag.
+  matches its HTML (Pages caches assets; a stale `lab.js` once broke the Lab).
+  Keep that on any new script tag.
 - `llms.txt` is generated at build time (Projects from data, Write-ups, News,
   Publications). Edit the Liquid in `llms.txt`, not the output.
 - Redirects use `jekyll-redirect-from`. `/cv/` and the old resume URLs are stubs

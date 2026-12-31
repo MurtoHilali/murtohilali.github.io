@@ -4,19 +4,19 @@
 # Fields
 #   id              stable slug; the anchor on /lab/#<id>
 #   title, date     date is YYYY-MM
-#   headline        optional, longer title for the homepage and Lab cards and the
-#                   Lab list (falls back to title)
+#   headline        optional, longer title for the homepage and Lab cards
+#                   (falls back to title)
 #   status          active | completed | archived
 #   track           research | tools | side   (groups the Lab)
 #   category        short label; the card meta line when there are no topics
 #   topics          2-3 research topics, from a shared vocabulary across projects;
 #                   the homepage card's meta line. Keep them comparable between
 #                   projects rather than precise about one
-#   result          { metric, note } for the cards and the Lab list: the single headline
+#   result          { metric, note } for the homepage cards: the single headline
 #                   outcome. Every value is also in `specs`, which the Lab shows
 #                   in full
 #   featured        true puts it on the homepage, ordered by featured_order
-#   summary         one line; the card blurb and the Lab list's synopsis when
+#   summary         one line; the homepage card blurb when
 #                   there is no `result`
 #   details         the Lab's expanded paragraph
 #   stack           list of tools, shown as chips
@@ -34,17 +34,18 @@
 #   links           { label, url } for external links, or { label, post: <slug> }
 #                   for a post on this site
 #   post            slug of the main write-up, if there is one. Rendered first,
-#                   as "Read the write-up"
+#                   as "Write-up"
 #   thumb/thumb_alt card image; with no thumb the card shows a tile built from
 #                   `color` and `icon`. thumb_width/thumb_height default to 800x1200.
 #                   thumb_fit: contain shows a whole figure on white instead of
 #                   cropping it to fill the card
-#   figure/figure_alt  a real result figure for the Lab panel; with no figure
-#                   the panel shows the ASCII monitor (`ascii`). Also
-#                   figure_width/figure_height, figure_caption, and figure_link
-#                   (where "Full size" points; defaults to the image itself)
-#   color, ascii, icon  Lab styling. icon is a key in _data/icons.yml; ascii is
-#                   one of cnn | neural | dna | scan
+#   figure          a real result figure; the Lab card's "Figure" link points at
+#                   figure_link, or the image itself without one. figure_caption
+#                   labels that link for screen readers
+#   color, icon     the card's colour and tile. icon is a key in _data/icons.yml
+#   figure_alt, figure_width/figure_height, ascii
+#                   not rendered at the moment: they belonged to the Lab's list
+#                   view, retired 2026-12-30
 
 # ---------------------------------------------------------------- research
 

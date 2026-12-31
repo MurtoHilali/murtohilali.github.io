@@ -77,7 +77,6 @@ blockquote { border-left-width: 2px; }
 .project-card-links,
 .social-footer .footer-links,
 .post-nav-minimal,
-.lab-links,
 .lab-sound {
   font-family: var(--font-ui);
 }
@@ -91,8 +90,6 @@ blockquote { border-left-width: 2px; }
 .blog-tag,
 .post > .meta,
 .pub-role,
-.lab-label,
-.lab-row-date,
 .social-footer p {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -289,46 +286,12 @@ body.lab {
 .lab-readout-text { text-shadow: 0 0 8px rgba(250, 180, 19, 0.45); }
 
 .lab-readout-screen,
-.lab-readout-screen:hover,
-.lab-monitor-screen {
+.lab-readout-screen:hover {
   box-shadow: none;
 }
 .lab-readout-screen { border-radius: 4px; }
 .lab-sound { border-radius: 2px; }
-.lab-row-head { border-radius: 2px; }
-.lab-row[open] > .lab-row-head { border-radius: 2px 2px 0 0; }
-.lab-panel { border-radius: 0 0 2px 2px; }
-.lab-figure,
-.lab-monitor { border-radius: 4px; }
-.lab-monitor-screen,
 .lab-ticker-strip { border-radius: 2px; }
-
-/* Row titles are the cards' headlines, so they're set smaller to fit */
-.lab-row-title h3 {
-  font-size: 1.15rem;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.lab-monitor-leds i { background-color: var(--te-orange); }
-.lab-monitor-leds i + i { background-color: var(--te-yellow); }
-
-/* The pulsing active dot is yellow; a black ring keeps it visible on grey */
-.lab-status-active {
-  border-color: var(--text-main);
-}
-
-/* Cards / List toggle, styled like the Writing filters */
-.lab-view-toggle,
-.lab-view-toggle button {
-  border-radius: 2px;
-}
-.lab-view-toggle button {
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
 
 /* Post navigation titles are Ovo too, at its one weight */
 .minimal-title { font-weight: 400; }

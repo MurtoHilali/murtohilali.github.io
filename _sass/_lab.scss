@@ -2,17 +2,12 @@
    LAB (/lab/)
    The project index. It shares the site's palette, type and components
    (_base.scss), so arriving from the homepage isn't a jolt; the terminal
-   motifs it started from — the status readout and the CRT monitor — stay
+   motifs it started from — the status readout and the ticker — stay
    as accents rather than taking over the page.
    Loaded only by _layouts/lab.html, through _includes/lab-inline.scss.
    ========================================= */
 
-/* Fixed-cell font for the ASCII monitors */
-$ascii-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-
-$sm: 640px;
 $md: 768px;
-$lg: 1024px;
 
 body.lab {
   --lab-screen: #15130f;      /* CRT glass, in both themes */
@@ -142,54 +137,114 @@ body.lab {
   }
 }
 
-/* ----------------------------------------------------- views & toggle */
+/* --------------------------------------------------------------- cards */
 
-/* Cards are the default and the only view without JavaScript; lab.js
-   reveals the toggle and switches data-view */
-.lab-views[data-view="cards"] .lab-list,
-.lab-views[data-view="list"] .lab-cards {
-  display: none;
-}
+.lab-group { margin-top: 2.5rem; }
+.lab-group:first-of-type { margin-top: 0; }
 
-.lab-toolbar {
+.lab-group-title {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 1.5rem;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0 0.75rem 0.6rem;
+  font-size: 1.5rem;
+  border-bottom: 1px solid var(--text-main);
 }
 
-.lab-view-toggle {
-  display: inline-flex;
-  padding: 0.25rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background-color: var(--card-bg);
+.lab-group-num {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--text-light);
+}
 
-  &[hidden] { display: none; }
+/* One card per row. From 720px each is horizontal: the image fills the left
+   column at whatever height the text on the right needs. */
+.lab-cards .project-grid { grid-template-columns: minmax(0, 1fr); }
 
-  button {
-    padding: 0.4rem 0.95rem;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--text-muted);
-    font: 500 0.9rem/1.2 var(--font-body);
-    cursor: pointer;
+.project-card--full {
+  overflow: visible;   /* so the "More links" menu can hang past the edge */
+  scroll-margin-top: 1.5rem;
 
-    &:hover { color: var(--text-main); }
+  .card-title { min-height: 0; margin-bottom: 0.75rem; }
+  .project-card-media { border-radius: 9px 9px 0 0; }
 
-    &[aria-pressed="true"] {
-      background-color: var(--text-main);
-      color: var(--bg-color);
+  @media (min-width: 720px) {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 16fr);
+
+    .project-card-media {
+      position: relative;
+      aspect-ratio: auto;
+      border-radius: 9px 0 0 9px;
+    }
+    .project-card-media--contain {
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
+    }
+    /* Out of flow, so a tall image can't stretch the card */
+    .project-card-media img,
+    .project-card-tile {
+      position: absolute;
+      inset: 0;
+    }
+
+    .project-card-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.25rem;
+
+      div { display: block; }
+      div:nth-child(2) { border-top: 1px solid var(--line); }
+      dd { text-align: left; }
     }
   }
 }
 
-/* ------------------------------------------------------------ card view */
+/* "More links": a small menu under the last line of the card */
+.project-card-more {
+  position: relative;
 
-/* No columns to line up with here, so the heading stays compact */
-.lab-cards .lab-group-title {
-  display: flex;
-  margin-bottom: 1.5rem;
+  summary {
+    list-style: none;
+    cursor: pointer;
+    color: var(--text-main);
+
+    &::-webkit-details-marker { display: none; }
+    &::after {
+      content: "";
+      display: inline-block;
+      width: 0.4em;
+      height: 0.4em;
+      margin-left: 0.5em;
+      border: solid var(--te-orange);
+      border-width: 0 2px 2px 0;
+      transform: translateY(-0.2em) rotate(45deg);
+    }
+  }
+  &[open] summary::after { transform: translateY(0.05em) rotate(225deg); }
+}
+
+.project-card-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 10;
+  min-width: 13rem;
+  padding: 0.35rem 0;
+  border: 1px solid var(--text-main);
+  border-radius: 4px;
+  background-color: var(--bg-color);
+
+  a {
+    display: block;
+    padding: 0.45rem 1rem;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible { background-color: var(--card-bg); }
+  }
 }
 
 .project-card-details {
@@ -226,419 +281,6 @@ body.lab {
     color: var(--text-main);
   }
 }
-
-/* ---------------------------------------------------------- index table */
-
-.lab-columns {
-  display: none;
-
-  @media (min-width: $lg) {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1rem;
-    padding: 0 0.75rem 1.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-light);
-
-    span { grid-column: span 5; }
-    span:first-child { grid-column: span 2; }
-  }
-}
-
-.lab-group { margin-top: 2.5rem; }
-.lab-group:first-of-type { margin-top: 0; }
-
-.lab-group-title {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0 0.75rem 0.6rem;
-  font-size: 1.5rem;
-  border-bottom: 1px solid var(--text-main);
-
-  /* On the wide table the heading sits on the rows' 12-column grid: the
-     number under Date / Status, the name under Project Title, in line
-     with the titles below it */
-  @media (min-width: $lg) {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1rem;
-    align-items: baseline;
-  }
-}
-
-.lab-group-num {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  color: var(--text-light);
-
-  @media (min-width: $lg) { grid-column: span 2; }
-}
-
-.lab-group-name {
-  @media (min-width: $lg) { grid-column: span 10; }
-}
-
-/* ------------------------------------------------------------------ rows */
-
-.lab-row {
-  border-bottom: 1px solid var(--border-color);
-}
-
-.lab-row-head {
-  /* Every row is the same height: the synopsis is capped at three lines
-     (below) and the row reserves room for them, so the index reads as an
-     even table rather than a ragged list. */
-  min-height: 10.2rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 1.1rem 0.75rem;
-  list-style: none;
-  cursor: pointer;
-  border-radius: 0.5rem;
-  transition: background-color 0.2s ease;
-
-  &::-webkit-details-marker { display: none; }
-  &::marker { content: ""; }
-
-  @media (min-width: $lg) {
-    min-height: 6.35rem;
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1rem;
-    align-items: center;
-  }
-
-  @media (hover: hover) {
-    &:hover { background-color: var(--code-bg); }
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--link-color);
-    outline-offset: -2px;
-  }
-}
-
-.lab-row[open] > .lab-row-head {
-  background-color: var(--code-bg);
-  border-radius: 0.5rem 0.5rem 0 0;
-}
-
-.lab-row-date {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--text-muted);
-
-  @media (min-width: $lg) { grid-column: span 2; }
-}
-
-.lab-status {
-  flex-shrink: 0;
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-}
-.lab-status-active {
-  color: var(--status-active);
-  background-color: currentColor;
-  animation: lab-pulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-.lab-status-archived { border-style: dashed; }
-
-@keyframes lab-pulse {
-  50% { opacity: 0.4; }
-}
-
-.lab-row-title {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-
-  @media (min-width: $lg) { grid-column: span 5; }
-
-  h3 {
-    min-width: 0;
-    margin: 0;
-    font-family: var(--font-header);
-    font-size: 1.3rem;
-    font-weight: 400;
-    line-height: 1.25;
-    color: var(--text-main);
-  }
-}
-
-.lab-row-icon {
-  flex-shrink: 0;
-  width: 1.1rem;
-  height: 1.1rem;
-  color: var(--text-light);
-  transition: color 0.2s ease;
-}
-.lab-row:hover .lab-row-icon,
-.lab-row[open] .lab-row-icon { color: var(--project-color); }
-
-.lab-row-synopsis {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: var(--text-muted);
-
-  @media (min-width: $lg) { grid-column: span 5; padding-right: 0.5rem; }
-
-  strong { color: var(--text-main); font-weight: 600; }
-}
-
-/* ------------------------------------------------------------ open panel */
-
-.lab-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  padding: 1.5rem 1.25rem 2rem;
-  border-left: 3px solid var(--project-color);
-  border-radius: 0 0 0.5rem 0.5rem;
-  background-color: var(--code-bg);
-
-  @media (min-width: $lg) { flex-direction: row; gap: 2.5rem; }
-}
-
-.lab-row[open] > .lab-panel { animation: lab-reveal 0.25s ease-out; }
-
-@keyframes lab-reveal {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: none; }
-}
-
-.lab-panel-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.lab-panel-details {
-  max-width: 42rem;
-  margin: 0 0 2rem;
-  font-size: 1.05rem;
-}
-
-.lab-panel-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.75rem;
-  margin-bottom: 2rem;
-
-  @media (min-width: $sm) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-.lab-label {
-  margin: 0 0 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.lab-specs {
-  margin: 0;
-
-  div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75rem;
-    padding: 0.4rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-  dt {
-    flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-  dd {
-    margin: 0;
-    font-size: 0.95rem;
-    font-weight: 600;
-    text-align: right;
-    color: var(--text-main);
-  }
-}
-
-.lab-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: auto;
-}
-
-/* --------------------------------- right side: real figure or monitor */
-
-.lab-figure,
-.lab-monitor {
-  width: 100%;
-  align-self: flex-start;
-
-  @media (min-width: $lg) { width: 340px; flex-shrink: 0; }
-}
-
-.lab-figure {
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background-color: var(--card-bg);
-
-  /* Figures are drawn for light backgrounds, so they keep one */
-  .lab-figure-image {
-    display: block;
-    padding: 0.75rem;
-    background-color: #fff;
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 26rem;
-    object-fit: contain;
-    margin: 0;
-    border-radius: 0;
-  }
-
-  figcaption {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75rem;
-    padding: 0.6rem 0.85rem;
-    border-top: 1px solid var(--line);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-
-    a { flex-shrink: 0; }
-  }
-}
-
-.lab-monitor {
-  padding: 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background-color: var(--card-bg);
-}
-
-.lab-monitor-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.65rem;
-  padding: 0 0.15rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-light);
-}
-
-.lab-monitor-leds {
-  display: flex;
-  gap: 0.35rem;
-
-  i {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background-color: #e06c4f;
-  }
-  i + i { background-color: var(--status-active); }
-}
-
-.lab-monitor-screen {
-  position: relative;
-  min-height: 200px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 1rem;
-  border-radius: 0.5rem;
-  background-color: var(--lab-screen);
-  color: var(--project-color);
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85);
-
-  /* glass glare */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 55% 0;
-    z-index: 2;
-    pointer-events: none;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.07), transparent);
-  }
-  /* scanlines */
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    opacity: 0.22;
-    background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, #000 2px, #000 4px);
-  }
-}
-
-.ascii-animator {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  overflow: hidden;
-  background: none;
-  font-family: $ascii-mono;
-  font-size: 6px;
-  font-weight: 700;
-  line-height: 6px;
-  white-space: pre;
-  user-select: none;
-  text-shadow:
-    0 0 4px color-mix(in srgb, var(--project-color) 55%, transparent),
-    0 0 9px color-mix(in srgb, var(--project-color) 30%, transparent);
-
-  @media (min-width: $sm) { font-size: 8px; line-height: 8px; }
-  &:empty { display: none; }
-}
-
-/* Without JS the screen shows the project's pixel icon instead */
-.lab-monitor-icon {
-  position: relative;
-  z-index: 1;
-  width: 5rem;
-  height: 5rem;
-  filter: drop-shadow(0 0 8px var(--project-color));
-}
-.lab-js .lab-monitor-icon { display: none; }
 
 /* ------------------------------------------------------------- ticker */
 
@@ -686,15 +328,7 @@ body.lab {
 /* ------------------------------------------------------- reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
-  .lab-ticker-track,
-  .lab-status-active,
-  .lab-row[open] > .lab-panel {
-    animation: none;
-  }
+  .lab-ticker-track { animation: none; }
   .lab-readout-screen,
-  .lab-sound,
-  .lab-row-head,
-  .lab-row-icon {
-    transition: none;
-  }
+  .lab-sound { transition: none; }
 }
