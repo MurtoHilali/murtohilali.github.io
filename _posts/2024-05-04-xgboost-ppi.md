@@ -5,7 +5,7 @@ description: How I used AlphaFold-Multimer, XGBoost, and 47,000 SLURM jobs to pr
 kind: writeup
 tags: bioinformatics ml
 image: /img/seo/afm-xgboost-ppi-cover.png
-thumb: /img/thumb/afm-xgboost-ppi-cover.webp
+thumb: /img/thumb/xgboost-ppi-lead.webp
 expanded: /img/seo/xgboost-ppi-cover.png
 ---
 

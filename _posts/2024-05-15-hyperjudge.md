@@ -5,7 +5,7 @@ description: A web app that checks the validity of linked sources in documents a
 kind: writeup
 tags: seo writing tools
 image: /img/seo/hyperjudge-cover.png
-thumb: /img/thumb/hyperjudge-cover.webp
+thumb: /img/thumb/hyperjudge-lead.webp
 expanded: /img/articles/hyperjudge-screenshot.png
 ---
 

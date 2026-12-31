@@ -33,7 +33,7 @@ no_anchors: true
         {%- for post in site.posts %}
         <a href="{{ post.url | relative_url }}" class="blog-item" data-kind="{{ post.kind }}" data-search="{{ post.title | escape }} {{ post.description | escape }} {{ post.tags | join: ' ' }}">
             <div class="blog-thumb">
-                <img src="{% if post.thumb %}{{ post.thumb | relative_url }}{% else %}{{ site.default-thumb | relative_url }}{% endif %}" alt="" width="800" height="1200" loading="lazy" decoding="async">
+                <img src="{% if post.thumb %}{{ post.thumb | relative_url }}{% else %}{{ site.default-thumb | relative_url }}{% endif %}" alt="" width="800" height="450" loading="lazy" decoding="async">
             </div>
 
             <div class="blog-content">

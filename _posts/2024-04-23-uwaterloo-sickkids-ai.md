@@ -6,7 +6,7 @@ kind: news
 redirect_from: /uwaterloo-sickkids-ai-copy/
 tags: bioinformatics
 image: /img/seo/uwaterloo-sickkids-ai.png
-thumb: /img/thumb/uwaterloo-sickkids-ai.webp
+thumb: /img/thumb/uwaterloo-sickkids-ai-lead.webp
 ---
 ![](/img/articles/uwaterloo-interview-cover.png)
 I was lucky enough to join my brilliant friend and colleauge [Kritika Grover](https://www.linkedin.com/in/kritika-grover-5041521a1) in getting featured by the University of Waterloo for our work on studying cerebral palsy using AlphaFold at SickKids. You can read the full article [here](https://uwaterloo.ca/news/science/applying-ai-genetic-studies-cerebral-palsy).

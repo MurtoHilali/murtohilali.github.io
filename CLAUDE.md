@@ -40,6 +40,12 @@ gh api repos/MurtoHilali/murtohilali.github.io/pages --jq '{source,build_type,cn
 The schema for a project is documented at the top of `_data/projects.yml`.
 Links to posts on this site use `{ label, post: <slug> }` rather than a URL.
 
+### Posts: thumbnails
+
+A post's `thumb` (shown only on `/blog/`) is its lead photo or figure, cropped to
+800×450 as `img/thumb/<slug>-lead.webp`. Don't use the abstract cover art there
+unless the post has no image of its own. `image` is the social preview.
+
 ### Posts: the `kind` field
 
 Every post has `kind: writeup` (long-form technical write-up) or `kind: news`

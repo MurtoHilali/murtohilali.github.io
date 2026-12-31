@@ -5,7 +5,7 @@ description: Part of my work at SickKids contributed to a research paper in Natu
 kind: news
 tags: bioinformatics
 image: /img/seo/nature-pub-cover.png
-thumb: /img/thumb/nature-pub-cover.webp
+thumb: /img/thumb/nature-publication-lead.webp
 ---
 
 ![Nature Paper Title and Screenshot](/img/articles/nature-paper.png){: width="100%"}

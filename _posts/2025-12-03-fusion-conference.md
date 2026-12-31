@@ -5,7 +5,7 @@ description: Competing in and winning my first ever business innovation case com
 kind: news
 tags: business
 image: /img/seo/fusion-conference.png
-thumb: /img/thumb/fusion-conference.webp
+thumb: /img/thumb/fusion-conference-lead.webp
 ---
 ![Holding winning cheque](/img/articles/fusion-conference/DSC_2835.JPG)
 *By the way, a version of this article was posted to UWaterloo's website, you can read it [here](https://uwaterloo.ca/science/news/how-win-case-competition-seven-hours).*

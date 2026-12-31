@@ -5,7 +5,7 @@ description: Assembling four different ML/DL models to compare performance on id
 kind: writeup
 tags: ai bioinformatics
 image: /img/seo/benchmarking-peppi-models.png
-thumb: /img/thumb/benchmarking-peppi-models.webp
+thumb: https://miro.medium.com/v2/resize:fit:800/format:webp/1*qqkC_UlOZhi4ZuQYk62iUQ.png
 ---
 ![alt text](https://miro.medium.com/v2/resize:fit:1400/format:webp/1*qqkC_UlOZhi4ZuQYk62iUQ.png)
 Ali & Foreman, the Red Sox & the Yankees, Romeo & Juliet. (Wait a minute…)

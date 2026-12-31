@@ -5,7 +5,7 @@ description: Got to do a profile for my University Science & Business department
 kind: news
 tags: bioinformatics
 image: /img/seo/uwaterloo-singapore-coop.png
-thumb: /img/thumb/uwaterloo-singapore-coop.webp
+thumb: /img/thumb/uwaterloo-singapore-coop-lead.webp
 ---
 ![](/img/articles/uwaterloo-scbus-cover.png)
 After completing a computational chemistry co-op in Singapore, I was invited by the Science and Business department at the University of Waterloo to speak about my experience.
